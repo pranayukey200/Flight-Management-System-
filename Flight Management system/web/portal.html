@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flight Management — Unified Portal</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--accent:#0b5cff}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;background:var(--bg);margin:0;padding:24px}
+    .wrap{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 1px 4px rgba(16,24,40,.06)}
+    button{appearance:none;border:0;background:var(--accent);color:white;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,92,255,.12)}
+    .links a{display:block;margin:6px 0;color:#0b5cff;text-decoration:none}
+    .viewer-wrap{margin-top:18px}
+    .viewer{width:100%;height:640px;border:1px solid #e6e9ef;border-radius:8px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:13px;color:#555}
+    footer{margin-top:12px;font-size:13px;color:#666}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Flight Management — Unified Portal</h1>
+      <div class="small">Open from: <strong>/portal.html</strong> or <a href="/all-pages">/all-pages</a></div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Quick actions</h3>
+        <div class="controls" style="margin-top:8px">
+          <button onclick="openInViewer('/login.html')">User Login</button>
+          <button onclick="openInViewer('/register.html')" class="btn-ghost">Register</button>
+          <button onclick="openInViewer('/admin-dashboard.html')">Admin Dashboard</button>
+          <button onclick="openInViewer('/admin-create-flight.html')" class="btn-ghost">Create Flight</button>
+        </div>
+        <p class="small" style="margin-top:12px">Behavior: pages load inside the integrated viewer below — use the app flows as normal. After login, the booking/payment pages will appear as the app navigates.</p>
+      </div>
+
+      <div class="card">
+        <h3>Direct pages</h3>
+        <div class="links" style="margin-top:8px">
+          <a href="#" onclick="openInViewer('/index.html');return false;">Home (index.html)</a>
+          <a href="#" onclick="openInViewer('/booking.html');return false;">Booking</a>
+          <a href="#" onclick="openInViewer('/user-dashboard.html');return false;">User Dashboard</a>
+          <a href="#" onclick="openInViewer('/status.html');return false;">Status</a>
+          <a href="#" onclick="openInViewer('/pro-admin-dashboard.html');return false;">Pro Admin Dashboard</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tools</h3>
+        <p class="small">If a page depends on JS expecting a specific origin/path, it will run inside the viewer iframe which preserves the same origin.</p>
+        <div style="margin-top:10px"><button onclick="openInViewer('/all-pages')" class="btn-ghost">Open All Pages Index</button></div>
+      </div>
+    </div>
+
+    <div class="viewer-wrap">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div><strong>Integrated viewer</strong> <span class="small">(shows the selected page)</span></div>
+          <div>
+            <button onclick="reloadViewer()" class="btn-ghost">Reload</button>
+            <button onclick="openInNewTab()">Pop out</button>
+          </div>
+        </div>
+        <iframe id="viewer" class="viewer" src="/index.html" title="viewer"></iframe>
+      </div>
+    </div>
+
+    <footer>
+      <div class="small">Note: Some pages may require authentication or a running backend (DB). Use the buttons above to load the correct page into the viewer.</div>
+    </footer>
+  </div>
+
+  <script>
+    const viewer = document.getElementById('viewer');
+    function openInViewer(path){
+      viewer.src = path;
+    }
+    function reloadViewer(){ viewer.contentWindow.location.reload(); }
+    function openInNewTab(){ window.open(viewer.src, '_blank'); }
+    // Optional: open admin view when query param ?role=admin is present
+    const params = new URLSearchParams(location.search);
+    if (params.get('role') === 'admin') openInViewer('/admin-dashboard.html');
+    if (params.get('role') === 'user') openInViewer('/login.html');
+  </script>
+</body>
+</html>

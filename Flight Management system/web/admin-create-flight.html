@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkyBook — Admin Create Flight</title>
+  <link rel="stylesheet" href="/ux-styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><div class="brand"><div class="logo">🧭</div><h1>Create Flight</h1></div><div class="muted">Admins only — create new flights</div></div>
+    <div class="card">
+      <div class="field-row">
+        <input id="flightNumber" class="form-control" placeholder="Flight Number e.g., FA-100">
+        <input id="price" class="form-control" placeholder="Price" type="number" step="0.01">
+      </div>
+      <div style="height:12px"></div>
+      <div class="field-row">
+        <input id="origin" class="form-control" placeholder="Origin">
+        <input id="destination" class="form-control" placeholder="Destination">
+      </div>
+      <div style="height:12px"></div>
+      <div class="field-row">
+        <input id="departureTime" class="form-control" placeholder="Departure time (ISO) e.g., 2025-11-20T09:00">
+        <input id="arrivalTime" class="form-control" placeholder="Arrival time (ISO)">
+      </div>
+      <div style="height:12px"></div>
+      <div class="field-row">
+        <input id="seatsTotal" class="form-control" placeholder="Total seats" type="number">
+        <div style="width:12px"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:10px">
+        <button id="createFlight" class="btn">Create Flight</button>
+        <a class="btn-outline" href="/admin-dashboard.html">Back</a>
+      </div>
+    </div>
+  </div>
+  <script src="/admin-create-flight.js"></script>
+</body>
+</html>

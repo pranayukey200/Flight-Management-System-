@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg-900: #0f1113; --accent-1:#06b6d4; --accent-2:#6366f1; --card-glass: rgba(255,255,255,0.03);
+}
+
+body{font-family:Inter, Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+
+/* small helper for glass cards */
+.glass-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(2,6,23,0.5);}
+
+.seat{width:44px; height:44px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; margin:6px}
+.seat.available{background:rgba(99,102,241,0.08); color:#dbeafe}
+.seat.booked{background:rgba(255,255,255,0.06); color:#999}
+.seat.selected{background:linear-gradient(135deg,var(--accent-1),var(--accent-2)); color:white; transform:scale(1.04)}
+
+/* keyboard focus */
+.seat:focus{outline:3px solid rgba(99,102,241,0.35); outline-offset:2px}
+
+/* boarding pass animation placeholder */
+.boarding-pass{transition: transform .5s cubic-bezier(.2,.9,.3,1);}
+.boarding-pass.flip{transform: rotateY(180deg)}

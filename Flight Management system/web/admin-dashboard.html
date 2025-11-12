@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>✈️ SkyBook - Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/pro-ux-styles.css">
+  <link rel="stylesheet" href="/pro-ux-styles-enhanced.css">
+    body { font-family: 'Inter', system-ui; }
+    h1, h2, h3, h4, h5 { font-family: 'Poppins', system-ui; }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav style="background: linear-gradient(90deg, #071428 0%, #051a2e 100%); border-bottom: 1px solid rgba(255,255,255,0.03); padding: 12px 24px;">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #6EE7B7, #60A5FA); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;">✈️</div>
+        <span style="font-weight: 700; font-size: 16px;">SkyBook Admin</span>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <span id="userInfo" style="font-size: 13px; color: #9AA8BF;"></span>
+        <button onclick="logout()" style="background: transparent; border: 1px solid rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 8px; color: #EAF6F0; cursor: pointer; font-size: 13px;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Create Flight Section -->
+    <section class="card" style="margin-bottom: 24px;">
+      <h3 style="margin-top: 0; margin-bottom: 12px;"><i class="fas fa-plus-circle"></i> Create New Flight</h3>
+      <p style="color: #9AA8BF; font-size: 13px; margin: 0 0 18px 0;">Add a new flight to the system</p>
+
+      <form id="createFlightForm" onsubmit="submitCreateFlight(event)" style="display: grid; gap: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <input type="text" name="flightNumber" class="input" placeholder="Flight Number (e.g., SB-2024)" required>
+          <input type="text" name="origin" class="input" placeholder="Origin" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <input type="text" name="destination" class="input" placeholder="Destination" required>
+          <input type="datetime-local" name="departureTime" class="input" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <input type="number" name="totalSeats" class="input" placeholder="Total Seats" min="1" required>
+          <input type="number" name="price" class="input" placeholder="Price per Seat" min="0" step="0.01" required>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;"><i class="fas fa-rocket"></i> Create Flight</button>
+      </form>
+    </section>
+
+    <!-- All Flights Section -->
+    <section class="card" style="margin-bottom: 24px;">
+      <h3 style="margin-top: 0; margin-bottom: 12px;"><i class="fas fa-list"></i> Manage Flights</h3>
+      <p style="color: #9AA8BF; font-size: 13px; margin: 0 0 18px 0;">View and manage all flights</p>
+
+      <div id="flightsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+        <div style="color: #9AA8BF; font-size: 13px;">Loading…</div>
+      </div>
+    </section>
+
+    <!-- Recent Bookings Section -->
+    <section class="card">
+      <h3 style="margin-top: 0; margin-bottom: 12px;"><i class="fas fa-users"></i> Recent Bookings</h3>
+      <p style="color: #9AA8BF; font-size: 13px; margin: 0 0 18px 0;">All bookings across all flights</p>
+
+      <div id="bookingsContainer" style="display: grid; gap: 10px;">
+        <div style="color: #9AA8BF; font-size: 13px;">Loading…</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/auth.js"></script>
+  <script src="/admin-dashboard.js"></script>
+  <script>
+    // Override displayAdminInfo for new nav
+    function displayAdminInfo(session) {
+      const userInfo = document.getElementById('userInfo');
+      userInfo.innerHTML = `<i class="fas fa-shield-alt"></i> <strong>${session.fullName}</strong> (Admin)`;
+    }
+
+    // Toast notification
+    function showToast(msg, type) {
+      const toast = document.createElement('div');
+      toast.style.cssText = `position: fixed; top: 20px; right: 20px; background: ${type==='success'?'#6EE7B7':'#FB7185'}; color: #042028; padding: 12px 16px; border-radius: 8px; font-weight: 600; z-index: 999; animation: slideDown .3s;`;
+      toast.innerText = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

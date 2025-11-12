@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>✈️ SkyBook - Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="animated-bg"></div>
+  
+  <div class="auth-container">
+    <!-- Left Panel: Branding -->
+    <div class="auth-left">
+      <div class="brand-section">
+        <h1><i class="fas fa-plane-departure"></i> SkyBook</h1>
+        <p>Your Premium Flight Booking Experience</p>
+      </div>
+      <div class="features-list">
+        <div class="feature-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Easy Booking</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Best Prices</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Instant Confirmation</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Forms -->
+    <div class="auth-right">
+      <div class="tabs-auth">
+        <button class="tab-btn active" onclick="switchTab('user-login')">
+          <i class="fas fa-user"></i> User Login
+        </button>
+        <button class="tab-btn" onclick="switchTab('admin-login')">
+          <i class="fas fa-lock"></i> Admin Login
+        </button>
+      </div>
+
+      <!-- User Login Form -->
+      <div id="user-login" class="auth-form-container active-form">
+        <h2>Welcome Back!</h2>
+        <p>Login to book your flights</p>
+        <form id="userLoginForm">
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" name="email" class="form-control-auth" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" name="password" class="form-control-auth" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-auth btn-auth-primary">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </button>
+        </form>
+        <div class="divider">OR</div>
+        <button onclick="switchTab('user-register')" class="btn-link">
+          Don't have an account? <strong>Register here</strong>
+        </button>
+      </div>
+
+      <!-- User Register Form -->
+      <div id="user-register" class="auth-form-container">
+        <h2>Create Account</h2>
+        <p>Join SkyBook today</p>
+        <form id="userRegisterForm">
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" name="fullName" class="form-control-auth" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" name="email" class="form-control-auth" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" name="password" class="form-control-auth" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-auth btn-auth-primary">
+            <i class="fas fa-user-plus"></i> Register
+          </button>
+        </form>
+        <div class="divider">OR</div>
+        <button onclick="switchTab('user-login')" class="btn-link">
+          Already have an account? <strong>Login here</strong>
+        </button>
+      </div>
+
+      <!-- Admin Login Form -->
+      <div id="admin-login" class="auth-form-container">
+        <h2>Admin Access</h2>
+        <p>Manage flights and bookings</p>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Admin Email</label>
+            <input type="email" name="email" class="form-control-auth" placeholder="admin@skybook.com" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Admin Password</label>
+            <input type="password" name="password" class="form-control-auth" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-auth btn-auth-danger">
+            <i class="fas fa-sign-in-alt"></i> Admin Login
+          </button>
+        </form>
+        <p class="text-center text-muted mt-3">Demo: admin@skybook.com / admin123</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/auth.js"></script>
+</body>
+</html>

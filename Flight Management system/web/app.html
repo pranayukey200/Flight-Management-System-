@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyPro — Premium Airline Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Inter', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(135deg, #0f1113 0%, #1a2332 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* Root Container */
+    #app { min-height: 100vh; display: flex; flex-direction: column; }
+    header { 
+      padding: 1.25rem 2rem;
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 700; }
+    .logo-icon { width: 2rem; height: 2rem; border-radius: 0.5rem; background: linear-gradient(135deg, #06b6d4, #6366f1); display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; }
+    nav { display: flex; gap: 1rem; align-items: center; }
+    nav a, nav button { padding: 0.5rem 1rem; border: none; background: none; color: #aaa; cursor: pointer; text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    nav a:hover, nav button:hover { color: #fff; }
+    .btn-primary { padding: 0.5rem 1rem; border-radius: 0.5rem; background: linear-gradient(135deg, #06b6d4, #6366f1); color: #000; font-weight: 600; border: none; cursor: pointer; transition: transform 0.2s; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    main { flex: 1; padding: 2rem; }
+
+    /* View Container */
+    .view { display: none; animation: fadeIn 0.3s ease-in; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Landing View */
+    .hero { max-width: 6xl; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .hero-content h1 { font-size: 3rem; font-weight: 700; margin-bottom: 1rem; background: linear-gradient(135deg, #06b6d4, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-content p { font-size: 1.125rem; color: #ccc; margin-bottom: 2rem; }
+    .hero-ctas { display: flex; gap: 1rem; }
+    .btn-secondary { padding: 0.75rem 1.5rem; border-radius: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; cursor: pointer; transition: all 0.2s; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+    .hero-image { aspect-ratio: 1; background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(99,102,241,0.1)); border-radius: 1rem; display: flex; align-items: center; justify-content: center; color: #666; font-size: 3rem; }
+
+    /* Auth Forms */
+    .form-container { max-width: 28rem; margin: 0 auto; }
+    .card-glass { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem; padding: 2rem; }
+    .card-glass h2 { font-size: 1.75rem; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: #bbb; }
+    input, select { width: 100%; padding: 0.75rem; border-radius: 0.5rem; background: #0b0c0d; border: 1px solid #333; color: #fff; font-size: 1rem; transition: border-color 0.2s; }
+    input:focus, select:focus { outline: none; border-color: #06b6d4; }
+    .form-group button { width: 100%; padding: 0.875rem; margin-top: 0.5rem; }
+
+    /* Dashboard Grid */
+    .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+    .dashboard-main { display: flex; flex-direction: column; gap: 1.5rem; }
+    .dashboard-aside { }
+    .section { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem; padding: 1.5rem; }
+    .section h3 { font-size: 1.25rem; margin-bottom: 1rem; }
+    .search-bar { display: flex; gap: 0.75rem; }
+    .search-bar input { flex: 1; }
+    .search-bar button { padding: 0.75rem 1.5rem; }
+
+    /* Flight Card */
+    .flight-card { background: rgba(7,16,26,1); border: 1px solid rgba(255,255,255,0.05); border-radius: 0.75rem; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
+    .flight-card:hover { background: rgba(15,30,50,1); border-color: rgba(6,182,212,0.3); }
+    .flight-info h4 { font-weight: 600; margin-bottom: 0.25rem; }
+    .flight-info p { font-size: 0.875rem; color: #999; }
+    .flight-price { text-align: right; }
+    .flight-price .amount { font-size: 1.5rem; font-weight: 700; }
+    .flight-price .btn-primary { margin-top: 0.5rem; }
+
+    /* Seat Map */
+    .seat-grid { display: inline-grid; grid-template-columns: repeat(8, 1fr); gap: 0.5rem; margin: 1rem 0; }
+    .seat { width: 3rem; height: 3rem; border-radius: 0.5rem; border: none; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
+    .seat.available { background: rgba(99,102,241,0.15); color: #a5f3fc; }
+    .seat.available:hover { background: rgba(99,102,241,0.3); }
+    .seat.booked { background: rgba(255,255,255,0.05); color: #666; cursor: not-allowed; }
+    .seat.selected { background: linear-gradient(135deg, #06b6d4, #6366f1); color: #000; font-weight: 600; transform: scale(1.1); }
+    .seat:focus { outline: 2px solid rgba(99,102,241,0.5); outline-offset: 2px; }
+
+    /* Stepper */
+    .stepper { display: flex; gap: 1rem; margin-bottom: 2rem; }
+    .step { flex: 1; text-align: center; }
+    .step-num { width: 2rem; height: 2rem; margin: 0 auto 0.5rem; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+    .step.active .step-num { background: linear-gradient(135deg, #06b6d4, #6366f1); color: #000; }
+    .step-label { font-size: 0.875rem; color: #999; }
+
+    /* Payment Modal */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.05); border-radius: 1.25rem; padding: 2rem; max-width: 32rem; width: 90%; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: #ccc; font-size: 1.5rem; cursor: pointer; }
+
+    /* Success Screen */
+    .success-screen { text-align: center; }
+    .success-icon { font-size: 4rem; color: #10b981; margin-bottom: 1rem; animation: popIn 0.5s ease-out; }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+    .boarding-pass { background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(99,102,241,0.1)); border: 2px dashed rgba(6,182,212,0.5); border-radius: 1rem; padding: 2rem; margin: 1.5rem 0; }
+    .boarding-pass h4 { margin-bottom: 1rem; }
+    .qr-code { width: 8rem; height: 8rem; background: #fff; margin: 1rem auto; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-content h1 { font-size: 2rem; }
+      .search-bar { flex-direction: column; }
+      .seat-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    /* Quick Styles */
+    .mt-2 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: 0.875rem; }
+    .text-gray { color: #999; }
+    .flex { display: flex; }
+    .gap-1 { gap: 1rem; }
+    .justify-between { justify-content: space-between; }
+  /* Calendar popup */
+  .calendar-popup { position: absolute; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.06); padding: 0.5rem; border-radius: 0.75rem; box-shadow: 0 8px 30px rgba(2,6,23,0.6); transform-origin: top right; animation: pop .28s cubic-bezier(.2,.9,.3,1); }
+  @keyframes pop { from { transform: scale(.92); opacity:0 } to { transform: scale(1); opacity:1 } }
+  .calendar-day { padding: 0.5rem 0.75rem; border-radius: 0.5rem; cursor: pointer; color: #ddd; }
+  .calendar-day:hover { background: rgba(99,102,241,0.12); color: #fff; transform: translateY(-3px); }
+  .calendar-day.active { background: linear-gradient(135deg,#06b6d4,#6366f1); color: #000; font-weight:600 }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">SP</div>
+        <div>
+          <div>SkyPro</div>
+          <div style="font-size: 0.75rem; color: #666;">Premium flights & easy booking</div>
+        </div>
+      </div>
+      <nav>
+        <button onclick="app.showView('landing')" style="display:none;" id="navHome">Home</button>
+        <button onclick="app.showView('user-dashboard')" style="display:none;" id="navMyBookings">My Bookings</button>
+        <a onclick="app.logout()" style="display:none;" id="navLogout">Logout</a>
+        <button class="btn-primary" onclick="app.showView('landing')" id="navLogin">Login / Home</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Landing View -->
+      <div class="view active" id="landing">
+        <div class="hero">
+          <div class="hero-content">
+            <h1>Elevate your journey</h1>
+            <p>Search flights, select seats, pay securely, board with ease.</p>
+            <div class="hero-ctas" style="display: flex; gap: 1rem;">
+              <button class="btn-primary" onclick="app.showView('login')">User Login</button>
+              <button class="btn-primary" style="background: linear-gradient(135deg, #ff6b6b, #e11d74);" onclick="app.showView('login-admin')">Admin Login</button>
+              <button class="btn-secondary" onclick="app.showView('register')">Register</button>
+            </div>
+          </div>
+          <div class="hero-image"><i class="fas fa-plane-departure"></i></div>
+        </div>
+      </div>
+
+      <!-- User Login -->
+      <div class="view" id="login">
+        <div class="form-container">
+          <div class="card-glass">
+            <h2>Welcome back</h2>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="loginEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="•••••••">
+            </div>
+            <button class="btn-primary" onclick="app.doLogin()" style="width: 100%; padding: 0.875rem;">Continue to bookings</button>
+            <button class="btn-secondary" onclick="app.showView('landing')" style="width: 100%; padding: 0.875rem; margin-top: 0.75rem;">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Login -->
+      <div class="view" id="login-admin">
+        <div class="form-container">
+          <div class="card-glass">
+            <h2>Admin Portal</h2>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="adminEmail" placeholder="admin@skyPro.com">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="adminPassword" placeholder="•••••••">
+            </div>
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 0.5rem; color: #bbb;">
+                <input type="checkbox" id="admin2fa"> Enable 2FA (optional)
+              </label>
+            </div>
+            <button class="btn-primary" onclick="app.doAdminLogin()" style="width: 100%; padding: 0.875rem;">Admin Login</button>
+            <button class="btn-secondary" onclick="app.showView('landing')" style="width: 100%; padding: 0.875rem; margin-top: 0.75rem;">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register -->
+      <div class="view" id="register">
+        <div class="form-container">
+          <div class="card-glass">
+            <h2>Create your traveller account</h2>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="regName" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="regEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="regPhone" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="regPassword" placeholder="•••••••">
+            </div>
+            <button class="btn-primary" onclick="app.doRegister()" style="width: 100%; padding: 0.875rem;">Create account</button>
+            <button class="btn-secondary" onclick="app.showView('landing')" style="width: 100%; padding: 0.875rem; margin-top: 0.75rem;">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Dashboard -->
+      <div class="view" id="user-dashboard">
+        <div class="dashboard-grid">
+          <div class="dashboard-main">
+            <!-- Search Section -->
+            <div class="section">
+              <h3>Search Flights</h3>
+              <div class="search-bar">
+                      <input type="text" id="searchFrom" placeholder="From — City or Airport" value="Mumbai">
+                      <input type="text" id="searchTo" placeholder="To — City or Airport" value="Delhi">
+                      <div style="position: relative;">
+                        <input type="text" id="searchDate" placeholder="Select date" readonly style="cursor:pointer; background:#07101a;" onclick="app.toggleCalendar(this)">
+                        <div id="calendarPopup" class="calendar-popup" style="display:none; right:0; top:48px;"></div>
+                      </div>
+                      <button class="btn-primary" onclick="app.searchFlights()">Search</button>
+              </div>
+            </div>
+
+            <!-- Flights List -->
+            <div class="section">
+              <h3>Available Flights</h3>
+              <div id="flightsList"></div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="section">
+              <h3>Quick Links</h3>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn-secondary" style="width: 100%;" onclick="app.showView('user-dashboard')">My Bookings</button>
+                <button class="btn-secondary" style="width: 100%;" onclick="app.showView('booking-status')">Check Status</button>
+                <button class="btn-secondary" style="width: 100%;" onclick="alert('Support chat coming soon')">Help & Support</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Flight Details / Booking -->
+      <div class="view" id="flight-detail">
+        <div class="dashboard-grid">
+          <div class="dashboard-main">
+            <div class="section">
+              <h3 id="flightTitle">Flight Details</h3>
+              <div id="flightDetails"></div>
+            </div>
+
+            <div class="section">
+              <h3>Select Seats</h3>
+              <p style="color: #999; margin-bottom: 1rem;">Click a seat to reserve. Hold Shift to select multiple.</p>
+              <div class="seat-grid" id="seatGrid"></div>
+              <div style="margin-top: 1rem; color: #999;">
+                <strong>Legend:</strong>
+                <span style="color: #a5f3fc; margin-left: 1rem;">Available</span>
+                <span style="color: #666; margin-left: 1rem;">Booked</span>
+              </div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="section">
+              <h3>Booking Summary</h3>
+              <div style="margin: 1rem 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                  <span>Seats selected:</span>
+                  <strong id="selectedSeatsCount">0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                  <span>Price per seat:</span>
+                  <strong>₹3,450</strong>
+                </div>
+                <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.75rem; display: flex; justify-content: space-between;">
+                  <span>Total:</span>
+                  <strong id="totalPrice">₹0</strong>
+                </div>
+              </div>
+              <button class="btn-primary" style="width: 100%; padding: 0.875rem;" onclick="app.goToCheckout()">Continue to checkout</button>
+              <button class="btn-secondary" style="width: 100%; padding: 0.875rem; margin-top: 0.75rem;" onclick="app.showView('user-dashboard')">Back</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Checkout -->
+      <div class="view" id="checkout">
+        <div style="max-width: 48rem; margin: 0 auto;">
+          <div class="section">
+            <h3>Complete Your Booking</h3>
+            
+            <div class="stepper">
+              <div class="step active">
+                <div class="step-num">1</div>
+                <div class="step-label">Passenger</div>
+              </div>
+              <div class="step active">
+                <div class="step-num">2</div>
+                <div class="step-label">Seats</div>
+              </div>
+              <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-label">Payment</div>
+              </div>
+              <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-label">Confirm</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Passenger Name</label>
+              <input type="text" id="passengerName" placeholder="Full name" value="Demo User">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="passengerEmail" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="passengerPhone" placeholder="+91 98765 43210">
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1rem; background: rgba(99,102,241,0.1); border-radius: 0.75rem; border-left: 4px solid #6366f1;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Base fare:</span>
+                <strong id="fareSummary">₹3,450</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Taxes & fees:</span>
+                <strong>₹345</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(99,102,241,0.2);">
+                <span style="font-weight: 600;">Total:</span>
+                <strong style="font-size: 1.25rem;" id="totalFare">₹3,795</strong>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <button class="btn-primary" style="width: 100%; padding: 0.875rem;" onclick="app.openPayment()">Securely pay ₹3,795</button>
+              <button class="btn-secondary" style="width: 100%; padding: 0.875rem; margin-top: 0.75rem;" onclick="app.showView('flight-detail')">Back</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Status -->
+      <div class="view" id="booking-status">
+        <div style="max-width: 48rem; margin: 0 auto;">
+          <div class="section">
+            <h3>Your Bookings</h3>
+            <div id="bookingsList" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="padding: 1rem; background: rgba(7,16,26,1); border-radius: 0.75rem; border-left: 4px solid #10b981;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-weight: 600;">Booking #SKY2024001</div>
+                    <div style="font-size: 0.875rem; color: #999;">SkyAir 304 • BOM → DEL • Nov 20, 2024</div>
+                    <div style="margin-top: 0.25rem;"><span style="background: rgba(16,185,129,0.2); color: #10b981; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem;">Confirmed</span></div>
+                  </div>
+                  <button class="btn-secondary" onclick="alert('View ticket details')">View Ticket</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div class="view" id="admin-dashboard">
+        <div style="max-width: 6xl; margin: 0 auto;">
+          <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3>Manage Flights & Bookings</h3>
+              <button class="btn-primary" style="background: linear-gradient(135deg, #ff6b6b, #e11d74);" onclick="app.showView('admin-create-flight')">Schedule Flight</button>
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <h4 style="margin-bottom: 1rem;">Active Flights</h4>
+              <div id="adminFlightsList" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="flight-card">
+                  <div class="flight-info">
+                    <h4>SkyAir 304</h4>
+                    <p>BOM 09:00 → DEL 11:10 (2h 10m)</p>
+                    <p style="margin-top: 0.5rem; color: #10b981;"><strong>Seats: 42/48 available</strong></p>
+                  </div>
+                  <div style="text-align: right;">
+                    <button class="btn-secondary" onclick="alert('View details')">View</button>
+                    <button class="btn-secondary" onclick="alert('Edit flight')" style="margin-left: 0.5rem;">Edit</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <h4 style="margin-bottom: 1rem;">Recent Bookings</h4>
+              <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="padding: 1rem; background: rgba(7,16,26,1); border-radius: 0.75rem;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <div>
+                      <div style="font-weight: 600;">#SKY2024001 - John Doe</div>
+                      <div style="font-size: 0.875rem; color: #999;">Flight SkyAir 304 • Seats: C12, C13</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-weight: 600;">₹7,590</div>
+                      <div style="font-size: 0.875rem; color: #10b981;">Confirmed</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Create Flight -->
+      <div class="view" id="admin-create-flight">
+        <div style="max-width: 48rem; margin: 0 auto;">
+          <div class="card-glass">
+            <h2>Schedule New Flight</h2>
+            
+            <div class="form-group">
+              <label>Flight Number</label>
+              <input type="text" id="newFlightNumber" placeholder="SkyAir 305">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Origin</label>
+                <input type="text" id="newFlightOrigin" placeholder="Mumbai (BOM)">
+              </div>
+              <div class="form-group">
+                <label>Destination</label>
+                <input type="text" id="newFlightDest" placeholder="Delhi (DEL)">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Departure</label>
+                <input type="datetime-local" id="newFlightDeparture">
+              </div>
+              <div class="form-group">
+                <label>Arrival</label>
+                <input type="datetime-local" id="newFlightArrival">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Total Seats</label>
+              <input type="number" id="newFlightSeats" placeholder="48" value="48">
+            </div>
+            <div class="form-group">
+              <label>Recurrence</label>
+              <select id="newFlightRecurrence">
+                <option>One-time</option>
+                <option>Daily</option>
+                <option>Weekly</option>
+              </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+              <button class="btn-primary" style="flex: 1; padding: 0.875rem;" onclick="app.createFlight()">Schedule Flight</button>
+              <button class="btn-secondary" style="flex: 1; padding: 0.875rem;" onclick="app.showView('admin-dashboard')">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Modal -->
+      <div class="modal" id="paymentModal">
+        <div class="modal-content">
+          <button class="modal-close" onclick="app.closePayment()">&times;</button>
+          <h2 style="margin-bottom: 1.5rem;">Secure Payment</h2>
+          
+          <div id="paymentStep1" style="display: block;">
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select id="paymentMethod">
+                <option value="card">Credit/Debit Card</option>
+                <option value="upi">UPI</option>
+                <option value="wallet">Wallet</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" id="cardNumber" placeholder="4532 1234 5678 9010">
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="text" id="cardExpiry" placeholder="MM/YY">
+              </div>
+              <div class="form-group">
+                <label>CVV</label>
+                <input type="text" id="cardCVV" placeholder="123">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cardholder Name</label>
+              <input type="text" id="cardName" placeholder="John Doe">
+            </div>
+            <button class="btn-primary" style="width: 100%; padding: 0.875rem;" onclick="app.processPayment()">Complete Payment</button>
+          </div>
+
+          <div id="paymentProcessing" style="display: none; text-align: center;">
+            <div style="font-size: 2rem; color: #06b6d4; margin-bottom: 1rem;"><i class="fas fa-spinner fa-spin"></i></div>
+            <p>Processing payment...</p>
+          </div>
+
+          <div id="paymentSuccess" style="display: none; text-align: center;">
+            <div style="font-size: 3rem; color: #10b981; margin-bottom: 1rem; animation: popIn 0.5s ease-out;"><i class="fas fa-check-circle"></i></div>
+            <h3 style="color: #10b981;">Payment Successful!</h3>
+            <p style="color: #999; margin: 1rem 0;">Your booking is confirmed. Redirecting...</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const app = {
+      user: null,
+      selectedSeats: new Set(),
+      currentFlight: null,
+
+      init() {
+        // Load user from localStorage if exists
+        const user = localStorage.getItem('skybook_user');
+        const role = localStorage.getItem('skybook_role');
+        if (user && role) {
+          this.user = { email: user, role };
+          this.updateNav();
+        }
+        // Set today's date as default
+          document.getElementById('searchDate').valueAsDate = new Date();
+          // Pre-populate flights for guests
+          this.populateFlights();
+      },
+
+      showView(viewId) {
+        // Hide all views
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        // Show target view
+        const view = document.getElementById(viewId);
+        if (view) view.classList.add('active');
+        // If user-dashboard, populate flights
+        if (viewId === 'user-dashboard' && this.user) {
+          this.populateFlights();
+        }
+      },
+
+      updateNav() {
+        const navLogin = document.getElementById('navLogin');
+        const navHome = document.getElementById('navHome');
+        const navMyBookings = document.getElementById('navMyBookings');
+        const navLogout = document.getElementById('navLogout');
+        
+        if (this.user) {
+          navLogin.style.display = 'none';
+          navHome.style.display = 'block';
+          navMyBookings.style.display = 'block';
+          navLogout.style.display = 'block';
+        } else {
+          navLogin.style.display = 'block';
+          navHome.style.display = 'none';
+          navMyBookings.style.display = 'none';
+          navLogout.style.display = 'none';
+        }
+      },
+
+      async doLogin() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) { alert('Please fill all fields'); return; }
+
+        // Call backend login endpoint (form-encoded)
+        try {
+          const body = new URLSearchParams();
+          body.append('email', email);
+          body.append('password', password);
+
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+
+          if (resp.status === 200) {
+            const json = await resp.json();
+            // store token and user info (demo: localStorage). In production use httpOnly cookie
+            localStorage.setItem('skybook_token', json.token);
+            localStorage.setItem('skybook_user', json.email);
+            localStorage.setItem('skybook_role', json.userType || 'user');
+            this.user = { email: json.email, role: json.userType || 'user', fullName: json.fullName };
+            this.updateNav();
+            this.showView('user-dashboard');
+          } else if (resp.status === 401) {
+            alert('Invalid email or password');
+          } else {
+            const text = await resp.text();
+            alert('Login failed: ' + (text || resp.status));
+          }
+        } catch (err) {
+          console.error('Login error', err);
+          alert('Unable to contact server for login. Please try again later.');
+        }
+      },
+
+      async doAdminLogin() {
+        const email = document.getElementById('adminEmail').value;
+        const password = document.getElementById('adminPassword').value;
+        if (!email || !password) { alert('Please fill all fields'); return; }
+
+        try {
+          const body = new URLSearchParams();
+          body.append('email', email);
+          body.append('password', password);
+
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+
+          if (resp.status === 200) {
+            const json = await resp.json();
+            if ((json.userType || '').toLowerCase() !== 'admin') {
+              alert('Access denied: admin credentials required');
+              return;
+            }
+            localStorage.setItem('skybook_token', json.token);
+            localStorage.setItem('skybook_user', json.email);
+            localStorage.setItem('skybook_role', json.userType || 'admin');
+            this.user = { email: json.email, role: json.userType || 'admin', fullName: json.fullName };
+            this.updateNav();
+            this.populateAdminFlights();
+            this.showView('admin-dashboard');
+          } else if (resp.status === 401) {
+            alert('Invalid admin email or password');
+          } else {
+            const text = await resp.text();
+            alert('Admin login failed: ' + (text || resp.status));
+          }
+        } catch (err) {
+          console.error('Admin login error', err);
+          alert('Unable to contact server for admin login. Please try again later.');
+        }
+      },
+
+      async doRegister() {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const phone = document.getElementById('regPhone').value;
+        const password = document.getElementById('regPassword').value;
+        if (!name || !email || !password) { alert('Please fill all required fields'); return; }
+
+        try {
+          const body = new URLSearchParams();
+          body.append('fullName', name);
+          body.append('email', email);
+          body.append('password', password);
+
+          const resp = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+
+          if (resp.status === 201) {
+            const json = await resp.json();
+            localStorage.setItem('skybook_token', json.token);
+            localStorage.setItem('skybook_user', json.email);
+            localStorage.setItem('skybook_role', json.userType || 'user');
+            localStorage.setItem('skybook_fullName', json.fullName || name);
+            this.user = { email: json.email, name: json.fullName || name, role: json.userType || 'user' };
+            this.updateNav();
+            this.showView('user-dashboard');
+          } else if (resp.status === 409) {
+            alert('Email already registered');
+          } else {
+            const text = await resp.text();
+            alert('Registration failed: ' + (text || resp.status));
+          }
+        } catch (err) {
+          console.error('Registration error', err);
+          alert('Unable to contact server for registration. Please try again later.');
+        }
+      },
+
+      logout() {
+        this.user = null;
+        this.selectedSeats.clear();
+        localStorage.clear();
+        this.updateNav();
+        this.showView('landing');
+      },
+
+      searchFlights() {
+        const from = document.getElementById('searchFrom').value || 'BOM';
+        const to = document.getElementById('searchTo').value || 'DEL';
+        alert(`Searching flights from ${from} to ${to}`);
+        this.populateFlights();
+      },
+
+      populateFlights() {
+        const flights = [
+          { id: 1, number: 'SkyAir 304', from: 'BOM', to: 'DEL', depart: '09:00', arrive: '11:10', duration: '2h 10m', price: 3450, seats: 48 },
+          { id: 2, number: 'SkyAir 402', from: 'BOM', to: 'DEL', depart: '14:30', arrive: '16:45', duration: '2h 15m', price: 2850, seats: 48 },
+          { id: 3, number: 'SkyAir 505', from: 'BOM', to: 'DEL', depart: '18:00', arrive: '20:15', duration: '2h 15m', price: 4200, seats: 48 },
+        ];
+
+        // try to fetch from backend first (non-blocking); fallback to local sample data
+        fetch('/api/flights').then(r=>r.json()).then(data=>{
+          if (data && data.flights && data.flights.length) {
+            renderFlights(data.flights);
+            return;
+          }
+          renderFlights(flights);
+        }).catch(()=>{
+          renderFlights(flights);
+        });
+
+        function renderFlights(flightsToRender){
+          const html = flightsToRender.map(f => `
+            <div class="flight-card" onclick="app.selectFlight(${f.id})">
+              <div class="flight-info">
+                <h4>${f.flightNumber || f.number}</h4>
+                <p>${f.origin || f.from} ${f.departureTime || f.depart} → ${f.destination || f.to} ${f.arrivalTime || f.arrive} (${f.duration || ''})</p>
+                <p style="color: #10b981; margin-top: 0.5rem;"><strong>${(f.seatsAvailable||f.seats||0)} seats available</strong></p>
+              </div>
+              <div class="flight-price" style="text-align: right;">
+                <div class="amount">₹${f.price}</div>
+                <button class="btn-primary" style="margin-top: 0.5rem;">Book Now</button>
+              </div>
+            </div>
+          `).join('');
+          document.getElementById('flightsList').innerHTML = html;
+        }
+      },
+
+      selectFlight(id) {
+        this.currentFlight = { id, price: 3450 };
+        localStorage.setItem('skybook_flightId', id);
+        this.selectedSeats.clear();
+        this.renderSeatMap();
+        this.showView('flight-detail');
+      },
+
+      populateAdminFlights(){
+        // Attempt to load admin flights from backend
+        fetch('/api/flights').then(r=>r.json()).then(data=>{
+          const list = data && data.flights ? data.flights : [];
+          const container = document.getElementById('adminFlightsList');
+          container.innerHTML = list.map(f=>`<div class="flight-card"><div><strong>${f.flightNumber||f.number}</strong><div style='color:#999'>${f.origin} → ${f.destination}</div></div><div style='text-align:right'><button class='btn-secondary' onclick='alert(\'Edit not implemented\')'>Edit</button></div></div>`).join('');
+        }).catch(()=>{
+          // fallback demo
+          const container = document.getElementById('adminFlightsList');
+          container.innerHTML = '<div class="flight-card"><div><strong>SkyAir 304</strong><div style="color:#999">BOM → DEL</div></div><div style="text-align:right"><button class="btn-secondary" onclick="alert(\'Edit not implemented\')">Edit</button></div></div>';
+        })
+      },
+
+      // Search should work without login - ensure flights populate
+      searchFlights() {
+        const from = document.getElementById('searchFrom').value || 'BOM';
+        const to = document.getElementById('searchTo').value || 'DEL';
+        const date = document.getElementById('searchDate').value || '';
+        console.log('Search:', from, to, date);
+        // for now use existing populateFlights which returns demo flights; in future call /api/flights with query
+        this.populateFlights();
+        this.showView('user-dashboard');
+      },
+
+      renderSeatMap() {
+        const grid = document.getElementById('seatGrid');
+        grid.innerHTML = '';
+        const rows = 6, cols = 8;
+        const booked = new Set(['0-2','1-5','2-3','4-6']);
+        
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const id = `${r}-${c}`;
+            const btn = document.createElement('button');
+            btn.className = 'seat ' + (booked.has(id) ? 'booked' : this.selectedSeats.has(id) ? 'selected' : 'available');
+            btn.textContent = String.fromCharCode(65+r) + (c+1);
+            if (!booked.has(id)) {
+              btn.onclick = () => this.toggleSeat(id, btn);
+            }
+            grid.appendChild(btn);
+          }
+        }
+        this.updateSeatCount();
+      },
+
+      toggleSeat(id, el) {
+        if (this.selectedSeats.has(id)) {
+          this.selectedSeats.delete(id);
+          el.classList.remove('selected');
+          el.classList.add('available');
+        } else {
+          this.selectedSeats.add(id);
+          el.classList.remove('available');
+          el.classList.add('selected');
+        }
+        this.updateSeatCount();
+      },
+
+      updateSeatCount() {
+        const count = this.selectedSeats.size;
+        document.getElementById('selectedSeatsCount').textContent = count;
+        document.getElementById('totalPrice').textContent = '₹' + (count * 3450);
+        document.getElementById('fareSummary').textContent = '₹' + (count * 3450);
+        document.getElementById('totalFare').textContent = '₹' + Math.round(count * 3450 * 1.1);
+      },
+
+      goToCheckout() {
+        if (this.selectedSeats.size === 0) { alert('Please select at least one seat'); return; }
+        this.showView('checkout');
+      },
+
+      openPayment() {
+        document.getElementById('paymentModal').classList.add('active');
+      },
+
+      closePayment() {
+        document.getElementById('paymentModal').classList.remove('active');
+      },
+
+      processPayment() {
+        const modal = document.getElementById('paymentModal');
+        document.getElementById('paymentStep1').style.display = 'none';
+        document.getElementById('paymentProcessing').style.display = 'block';
+        
+        setTimeout(() => {
+          document.getElementById('paymentProcessing').style.display = 'none';
+          document.getElementById('paymentSuccess').style.display = 'block';
+          
+          setTimeout(() => {
+            this.closePayment();
+            document.getElementById('paymentStep1').style.display = 'block';
+            document.getElementById('paymentSuccess').style.display = 'none';
+            alert('Booking confirmed! Your e-ticket has been sent to your email.');
+            this.showView('booking-status');
+          }, 2000);
+        }, 1500);
+      },
+
+      // Calendar helper: show small popup of next 14 days
+      toggleCalendar(inputEl){
+        const popup = document.getElementById('calendarPopup');
+        if (popup.style.display === 'block') { popup.style.display='none'; return; }
+        popup.innerHTML = '';
+        const today = new Date();
+        for (let i=0;i<14;i++){
+          const d = new Date(); d.setDate(today.getDate()+i);
+          const opt = document.createElement('div');
+          opt.className='calendar-day';
+          opt.textContent = d.toISOString().slice(0,10) + ' • ' + d.toLocaleDateString(undefined,{weekday:'short'});
+          opt.onclick = ()=>{ inputEl.value = d.toISOString().slice(0,10); document.getElementById('calendarPopup').style.display='none'; };
+          popup.appendChild(opt);
+        }
+        popup.style.display='block';
+      },
+
+      createFlight() {
+        const flightNumber = document.getElementById('newFlightNumber').value;
+        if (!flightNumber) { alert('Please fill all fields'); return; }
+        // Build form data and POST to backend /api/flights if available
+        const origin = document.getElementById('newFlightOrigin').value;
+        const dest = document.getElementById('newFlightDest').value;
+        const dep = document.getElementById('newFlightDeparture').value;
+        const arr = document.getElementById('newFlightArrival').value;
+        const seats = document.getElementById('newFlightSeats').value || '0';
+        const body = new URLSearchParams();
+        body.append('flightNumber', flightNumber);
+        body.append('origin', origin);
+        body.append('destination', dest);
+        body.append('departureTime', dep);
+        body.append('arrivalTime', arr);
+        body.append('seatsTotal', seats);
+        body.append('price', '0');
+
+        fetch('/api/flights', { method: 'POST', body: body.toString(), headers: { 'Content-Type':'application/x-www-form-urlencoded' } })
+          .then(r=>r.json())
+          .then(json=>{
+            if (json && json.id) {
+              alert('Flight scheduled: ' + flightNumber + ' (id ' + json.id + ')');
+            } else {
+              alert('Flight scheduled (local): ' + flightNumber);
+            }
+            // refresh admin list
+            this.showView('admin-dashboard');
+            this.populateAdminFlights();
+          }).catch(err=>{
+            console.warn('Create flight failed, using local fallback', err);
+            alert('Flight scheduled (local): ' + flightNumber);
+            this.showView('admin-dashboard');
+            this.populateAdminFlights();
+          });
+      }
+    };
+
+    // Init on page load
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>

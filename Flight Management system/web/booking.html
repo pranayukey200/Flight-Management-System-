@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkyBook — Book Seats</title>
+  <link rel="stylesheet" href="/ux-styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand"><div class="logo">✈️</div><h1>Book Seats</h1></div>
+      <div class="muted">Select your favorite seat — smooth animation, instant preview</div>
+    </div>
+
+    <div class="card">
+      <div class="seat-map">
+        <div class="center muted-small" style="margin-bottom:10px">Flight: <strong id="flightName">FA-100</strong> · Date: <span id="flightDate">2025-11-20</span></div>
+        <div class="seats" id="seats"></div>
+
+        <div class="legend">
+          <div class="item"><div class="sw" style="background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div><div class="muted-small">Selected</div></div>
+          <div class="item"><div class="sw" style="background:#0b1320;border:1px solid rgba(255,255,255,0.03)"></div><div class="muted-small">Available</div></div>
+          <div class="item"><div class="sw" style="background:#2b2f36"></div><div class="muted-small">Booked</div></div>
+        </div>
+
+        <div class="info-bar">
+          <div><strong id="count">0</strong> seat(s) selected</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="confirm" class="btn">Confirm & Pay</button>
+            <a href="/user-dashboard.html" class="btn-outline">My Bookings</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/booking.js"></script>
+</body>
+</html>

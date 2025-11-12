@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>✈️ SkyBook - Flight Booking System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="animated-bg"></div>
+  
+  <!-- Navigation -->
+  <nav class="navbar navbar-dark glass-nav sticky-top">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">
+        <i class="fas fa-plane-departure"></i> SkyBook
+      </span>
+      <small class="text-light">Premium Flight Management</small>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="display-4 fw-bold text-white mb-2">
+        <i class="fas fa-globe"></i> Explore the Skies
+      </h1>
+      <p class="lead text-white-50">Book flights, manage reservations, and travel with confidence</p>
+    </div>
+  </div>
+
+  <div class="container-fluid py-5">
+    <div class="row g-4">
+      <!-- Left Column: Available Flights -->
+      <div class="col-lg-5">
+        <div class="card-header-custom mb-4">
+          <h2 class="mb-0">
+            <i class="fas fa-list-ul"></i> Available Flights
+          </h2>
+          <p class="text-muted mb-0">Browse and select from our fleet</p>
+        </div>
+        <div id="flights" class="flights-container">
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Forms -->
+      <div class="col-lg-7">
+        <!-- Create Flight Card -->
+        <div class="premium-card mb-4">
+          <div class="card-header-custom">
+            <h3 class="mb-0">
+              <i class="fas fa-plus-circle"></i> Add New Flight
+            </h3>
+          </div>
+          <div class="card-body-custom">
+            <form id="flightForm" class="form-modern">
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-tag"></i> Flight Number</label>
+                  <input name="flightNumber" class="form-control-modern" placeholder="e.g., FA100" required>
+                </div>
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-dollar-sign"></i> Price per Seat</label>
+                  <input name="price" type="number" step="0.01" class="form-control-modern" placeholder="299.99" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-map-marker-alt"></i> Origin</label>
+                  <input name="origin" class="form-control-modern" placeholder="e.g., New York (JFK)" required>
+                </div>
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-plane-arrival"></i> Destination</label>
+                  <input name="destination" class="form-control-modern" placeholder="e.g., Los Angeles (LAX)" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-clock"></i> Departure</label>
+                  <input name="departureTime" class="form-control-modern" placeholder="2026-01-15 08:00:00" required>
+                </div>
+                <div class="form-group col-md-6">
+                  <label><i class="fas fa-hourglass-end"></i> Arrival</label>
+                  <input name="arrivalTime" class="form-control-modern" placeholder="2026-01-15 11:30:00" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label><i class="fas fa-chair"></i> Total Seats</label>
+                <input name="seatsTotal" type="number" class="form-control-modern" placeholder="200" required>
+              </div>
+
+              <button type="submit" class="btn-modern btn-primary-modern w-100">
+                <i class="fas fa-rocket"></i> Launch Flight
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Book Flight Card -->
+        <div class="premium-card">
+          <div class="card-header-custom">
+            <h3 class="mb-0">
+              <i class="fas fa-ticket-alt"></i> Book Your Flight
+            </h3>
+          </div>
+          <div class="card-body-custom">
+            <form id="bookingForm" class="form-modern">
+              <div class="form-group">
+                <label><i class="fas fa-plane"></i> Select Flight</label>
+                <select id="flightSelect" name="flightId" class="form-control-modern" required></select>
+              </div>
+
+              <div class="form-group">
+                <label><i class="fas fa-user"></i> Passenger Name</label>
+                <input name="passengerName" class="form-control-modern" placeholder="Full name" required>
+              </div>
+
+              <div class="form-group">
+                <label><i class="fas fa-users"></i> Number of Seats</label>
+                <input name="seats" type="number" value="1" min="1" class="form-control-modern" required>
+              </div>
+
+              <button type="submit" class="btn-modern btn-success-modern w-100">
+                <i class="fas fa-check-circle"></i> Confirm Booking
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Recent Bookings Card -->
+        <div class="premium-card mt-4">
+          <div class="card-header-custom">
+            <h3 class="mb-0">
+              <i class="fas fa-history"></i> Recent Bookings
+            </h3>
+          </div>
+          <div class="card-body-custom">
+            <div id="bookings" class="bookings-list">
+              <p class="text-muted text-center py-4">No bookings yet. Start by booking a flight!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
